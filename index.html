@@ -1103,6 +1103,110 @@ table.tcslice .tsw{vertical-align:0}
   .setrow select{grid-column:3;grid-row:2}
   .statgrid{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- monthly ranks (bump chart) ---------- */
+.bumptop{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.bumplegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+.bumplegend span{display:inline-flex;align-items:center;gap:7px}
+.bumplegend .lg{width:18px;height:0;border-top:3px solid var(--s-open);border-radius:2px;display:inline-block}
+.bumplegend .lg.up{border-color:var(--good)}
+.bumplegend .lg.down{border-color:var(--warn)}
+.bumplegend .lg.flat{border-top-width:2px}
+.bumphow{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.45}
+.bumpmoves{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bumpmoves .bm-h{font-size:12.5px;color:var(--ink-2);font-weight:600;margin-right:2px}
+.bmchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--rule-2);background:var(--surface);font-size:12.5px;font-weight:500;color:var(--ink)}
+.bmchip b{font-variant-numeric:tabular-nums;font-weight:650}
+.bmchip.up{background:var(--hit-bg);border-color:color-mix(in srgb,var(--good) 35%,transparent)}
+.bmchip.up b{color:var(--good)}
+.bmchip.down{background:var(--miss-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.bmchip.down b{color:var(--warn)}
+.bmchip:hover{filter:brightness(.97)}
+.bmchip.sel{box-shadow:0 0 0 2px var(--reg)}
+.bumpwrap{position:relative;outline:none;border-radius:10px;margin-top:4px}
+.bumpwrap:focus-visible{box-shadow:0 0 0 3px var(--accent-soft)}
+.bump{display:block;overflow:visible;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bump text{font-family:var(--sans)}
+.bump .colband{fill:var(--accent-soft);opacity:.6}
+.bump .colrule{stroke:var(--rule-2);stroke-width:1}
+.bump .ch{font-size:13px;font-weight:650;fill:var(--ink)}
+.bump .cs{font-size:10.5px;fill:var(--ink-3)}
+.bump .cur .ch,.bump .cur .cs{fill:var(--reg)}
+.bump .ln{fill:none;stroke:var(--s-open);stroke-width:2;stroke-linecap:round;transition:opacity .15s var(--ease)}
+.bump .ln.up{stroke:var(--good);stroke-width:3}
+.bump .ln.down{stroke:var(--warn);stroke-width:3}
+.bump .nd{transition:opacity .15s var(--ease)}
+.bump .nd rect{fill:var(--surface);stroke:var(--s-open);stroke-width:1.5}
+.bump .nd.up rect{fill:var(--hit-bg);stroke:var(--good)}
+.bump .nd.down rect{fill:var(--miss-bg);stroke:var(--warn)}
+.bump .nd text{font-size:10.5px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.bump .nm{font-size:12.5px;fill:var(--ink-2);dominant-baseline:central;transition:opacity .15s var(--ease)}
+.bump .nm .rk{fill:var(--ink-3);font-variant-numeric:tabular-nums;font-size:11.5px}
+.bump .nm .mv{font-size:11px;font-weight:650;fill:var(--ink-3)}
+.bump .nm .mv.up{fill:var(--good)}
+.bump .nm .mv.down{fill:var(--warn)}
+/* With a BDE picked or pointed at, everyone else steps back. */
+.bump.focus .ag{opacity:.14}
+.bump.focus .ag.on{opacity:1}
+.bump .toplayer .ln{stroke-width:3.5}
+.bump .toplayer .ln:not(.up):not(.down){stroke:var(--ink-2)}
+.bump .toplayer .nd rect{stroke-width:2}
+.bump .toplayer .nd:not(.up):not(.down) rect{stroke:var(--ink-2)}
+.bump .nm.on{fill:var(--ink);font-weight:650}
+@keyframes bumpDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.bump.draw .lns .ln{stroke-dasharray:1;animation:bumpDraw .6s var(--ease) both}
+.bump.draw .nds .nd{animation:fadeIn .45s var(--ease) both}
+@media (prefers-reduced-motion:reduce){.bump.draw .lns .ln,.bump.draw .nds .nd{animation:none}}
+.bumppin{margin:14px auto 0;max-width:760px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface-2);
+  padding:12px 14px 10px;animation:riseIn .18s var(--ease) both;box-shadow:var(--shadow-pop)}
+/* The picked BDE's figures stay in sight at the foot of the screen while the
+   chart is scrolled, and settle under it at the end. */
+#bumpPin{position:sticky;bottom:12px;z-index:3}
+.bp-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.bp-who{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;min-width:0;margin-right:auto}
+.bp-who b{font-family:var(--serif);font-size:17px;font-weight:600}
+.bp-who span{font-size:12.5px;color:var(--ink-3)}
+.bp-nav{display:flex;gap:6px}
+.bp-nav .btn{min-height:32px;min-width:36px;padding:0 10px;justify-content:center}
+.bp-g{display:grid;margin-top:10px;font-size:13px;align-items:stretch}
+.bp-g>div{padding:6px 6px;border-top:1px solid var(--rule-2);min-width:0}
+.bp-g .bp-hd{border-top:0;font-size:12px;font-weight:600;color:var(--ink-2);text-align:right;padding-top:0}
+.bp-g .bp-hd.cur{color:var(--reg)}
+.bp-g .bp-k{color:var(--ink-2);display:flex;align-items:center}
+.bp-g .bp-c{text-align:right;font-variant-numeric:tabular-nums}
+.bp-g .bp-c b{font-weight:650;display:block}
+.bp-g .bp-c small{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.bp-g .bp-c.none{color:var(--ink-3)}
+.bp-g .on{background:var(--surface);font-weight:600;color:var(--ink)}
+.bp-g .bp-k.on{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.bp-g .mv{font-weight:650}
+.bp-g .mv.up{color:var(--good)}
+.bp-g .mv.down{color:var(--warn)}
+/* Sections switched off in Settings, and their buttons in the top bar. */
+.panel.off,#secnav button.off,#postWarn.off{display:none!important}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 18px;margin-top:6px}
+.secgrid .switch{min-height:40px;white-space:normal;font-size:13.5px;color:var(--ink)}
+.secgrid .switch .emo{font-size:14px;width:18px;text-align:center;margin-right:-2px}
+.secgrid .switch small{color:var(--ink-3);font-size:11.5px;font-weight:400;margin-left:4px}
+/* Ten section buttons on a phone: a little less padding keeps them all on
+   the one line. */
+@media (max-width:440px){
+  .secnav button,.secnav button[aria-current="true"]{padding:0 2px;border:0}
+}
+@media (max-width:560px){
+  .bumpseg{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .bumpseg button{min-width:0;padding:0 6px;min-height:38px;font-size:13px}
+  .bmchip{min-height:36px}
+  .bp-nav .btn{min-height:40px;min-width:40px}
+  .bp-h{flex-wrap:nowrap}
+  .bp-who{flex-direction:column;align-items:flex-start;gap:0}
+  .bp-who b{font-size:16px}
+  .bp-who span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bp-g{font-size:12.5px;margin-top:8px}
+  .bp-g>div{padding:4px 4px}
+  .bp-g .bp-c small{font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -1139,6 +1243,7 @@ table.tcslice .tsw{vertical-align:0}
       <button data-go="sec-league"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 14V7M8 14V2.5M11.5 14v-4.5"/><path d="M1.5 14.5h13"/></svg><span>Leaderboard</span></button>
       <button data-go="sec-compare"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10.5M10 2.5 12.5 5 10 7.5"/><path d="M14 11H3.5M6 8.5 3.5 11 6 13.5"/></svg><span>Compare</span></button>
       <button data-go="sec-teams"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.2"/><path d="M1.5 13.5c0-2.3 1.8-4 4-4s4 1.7 4 4"/><circle cx="11.3" cy="5.6" r="1.8"/><path d="M10.6 9.6c.2 0 .5-.1.7-.1 1.9 0 3.2 1.6 3.2 3.6"/></svg><span>Teams</span></button>
+      <button data-go="sec-bump"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h2.2c2.2 0 3.6 7 6.6 7h4.2M1.5 11.5h2.2c2.2 0 3.6-7 6.6-7h4.2"/></svg><span>Ranks</span></button>
       <button data-go="sec-trend"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 11.5 5.5 6l3 3 5.5-7"/><path d="M1.5 14.5h13"/></svg><span>Graphs</span></button>
       <button data-go="sec-spend"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M6 8h3.5M6.6 11.2h4M9.6 11.2c-2 0-3-1-3-2.8V6.9c0-1.3.9-2.2 2.2-2.2 1 0 1.7.4 2.1 1"/></svg><span>Spend</span></button>
       <button data-go="sec-industry" class="hidden"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 14.5h13M2.5 14.5V7l3.5 2.2V7l3.5 2.2V3.5h4v11"/></svg><span>Industry</span></button>
@@ -1226,6 +1331,7 @@ table.tcslice .tsw{vertical-align:0}
       <div class="totals" id="totals"></div>
     </section>
     <div id="postWarn" class="notice warn" role="status" hidden></div>
+    <div id="allOff" class="notice info" role="status" hidden><p>Every section is switched off. Turn them back on in Settings, under Sections on the dashboard.</p></div>
 
     <!-- league table -->
     <section class="panel" id="sec-league">
@@ -1270,6 +1376,25 @@ table.tcslice .tsw{vertical-align:0}
         </div>
       </div>
       <div class="panel-body" id="tcBody"></div>
+    </section>
+
+    <!-- monthly ranks -->
+    <section class="panel" id="sec-bump">
+      <div class="panel-head">
+        <div class="ph-title">
+          <h2><span class="emo">🏅</span>Monthly ranks</h2>
+          <span class="hint" id="bumpHint"></span>
+        </div>
+        <div class="ph-tools">
+          <div class="seg bumpseg" id="bumpMetric" role="group" aria-label="Rank by">
+            <button data-k="act" aria-pressed="true">Activations</button>
+            <button data-k="comm" aria-pressed="false">Commission</button>
+            <button data-k="reg" aria-pressed="false">Registrations</button>
+            <button data-k="conv" aria-pressed="false">Conversion</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body" id="bumpBody"></div>
     </section>
 
     <!-- trend -->
@@ -1451,6 +1576,7 @@ const state={
   filters:{mode:'week',wFrom:null,wTo:null,dFrom:null,dTo:null,agents:null,teams:null,q:''},
   sort:{key:'reg',dir:-1},
   trendMode:'team', grain:'week', drawerGrain:'week', detailShow:'all', openAgent:null, openSalary:null, salaryMonths:6, showWeekends:true, detailLimit:60,
+  bumpMetric:'act', bumpSel:null,
   view:'dashboard', crm:null, auditShow:'missing', auditLimit:150, auditTill:null, fixes:{},
   auditSort:{key:'date',dir:1}, auditAgent:'130', auditFrom:null, indSort:{key:'spend',dir:-1},
   salarySort:{key:'total',dir:-1},
@@ -3553,20 +3679,23 @@ function render(){
     const nav=document.querySelector(`#secnav button[data-go="${id}"]`);
     if(nav) nav.classList.toggle('hidden',!salaryOn());
   }
+  paintSections();
   if(audit){ renderAudit(); paintFilterState(); measureStick(); initReveal(); return; }
   renderFoot();
   if(!has) return;
   renderFilters();
   const rows=filtered(), keys=activeKeys();
-  renderTotals(rows,keys);
-  renderLeague(rows,keys);
-  if(salaryOn()) renderCompare();
-  renderTeams();
-  renderTrend(rows,keys);
-  renderQuality(rows);
-  renderIndustry();
-  if(salaryOn()) renderSalaries();
-  renderDetail(filteredAll());
+  // A section switched off in Settings is not worked out at all.
+  if(secOn('sec-summary')) renderTotals(rows,keys);
+  if(secOn('sec-league')) renderLeague(rows,keys);
+  if(salaryOn()&&secOn('sec-compare')) renderCompare();
+  if(secOn('sec-teams')) renderTeams();
+  if(secOn('sec-bump')) renderBump();
+  if(secOn('sec-trend')) renderTrend(rows,keys);
+  if(secOn('sec-spend')) renderQuality(rows);
+  if(secOn('sec-industry')) renderIndustry();
+  if(salaryOn()&&secOn('sec-salary')) renderSalaries();
+  if(secOn('sec-data')) renderDetail(filteredAll());
   paintFilterState();
   measureStick(); markSection(); initReveal(); fitNav();
 }
@@ -4882,6 +5011,14 @@ function openSettings(){
       </div>
 
       <details class="setmore">
+        <summary><span class="emo">&#129513;</span>Sections on the dashboard</summary>
+        <p class="setnote" style="margin-top:8px">Switch a section off to hide it, and its button in the top bar. Saved on this device.</p>
+        <div class="secgrid">${SECTIONS.filter(x=>!x.secret||salaryOn()).map(x=>`
+          <label class="switch"><input type="checkbox" data-sec="${x.id}"${secOn(x.id)?' checked':''}><span class="track" aria-hidden="true"></span><span class="emo" aria-hidden="true">${x.emo}</span><span>${esc(x.name)}${x.id==='sec-industry'&&!state.crm?'<small>needs a Celero report</small>':''}</span></label>`).join('')}
+        </div>
+      </details>
+
+      <details class="setmore">
         <summary><span class="emo">&#128181;</span>Commission rules</summary>
         <div class="setgrid">
         <div class="field"><label for="setComm">Old commission qualified at (£)
@@ -5019,6 +5156,14 @@ function openSettings(){
          unlocked) keeps its current value. Falling back to a default here would
          quietly reset your figures whenever any other setting changed. */
       const num=(id,d)=>{ const el=wrap.querySelector(id); if(!el) return d; const v=Number(el.value); return isFinite(v)&&el.value!==''?v:d; };
+      /* Only the switches shown are read, so a section hidden behind the code
+         keeps its setting while it is locked. */
+      const secBoxes=wrap.querySelectorAll('[data-sec]');
+      if(secBoxes.length){
+        const off=new Set(Array.isArray(state.settings.sectionsOff)?state.settings.sectionsOff:[]);
+        secBoxes.forEach(b=>{ if(b.checked) off.delete(b.dataset.sec); else off.add(b.dataset.sec); });
+        state.settings.sectionsOff=[...off];
+      }
       const T0=state.settings.tax;
       state.settings.baseSalary=num('#setBase',state.settings.baseSalary);
       state.settings.periodStartDay=num('#setPStart',state.settings.periodStartDay);
@@ -6450,14 +6595,384 @@ let tcRsz=null;
 window.addEventListener('resize',()=>{
   clearTimeout(tcRsz);
   tcRsz=setTimeout(()=>{
-    if(!state.rows.length||state.view==='audit') return;
+    if(!state.rows.length||state.view==='audit'||!secOn('sec-teams')) return;
     if(Math.abs(tcW()-(state._tcW||0))>24) renderTeams();
   },160);
 });
 
+/* =======================================================================
+   Sections
+   -----------------------------------------------------------------------
+   Any section can be switched off in Settings. Salaries and Comparison are
+   only listed there once unlocked, so their switches give nothing away.
+   ======================================================================= */
+const SECTIONS=[
+  {id:'sec-summary',name:'Summary',emo:'📋'},
+  {id:'sec-league',name:'League table',emo:'🏆'},
+  {id:'sec-compare',name:'Comparison',emo:'⚖️',secret:true},
+  {id:'sec-teams',name:'Team growth',emo:'👥'},
+  {id:'sec-bump',name:'Monthly ranks',emo:'🏅'},
+  {id:'sec-trend',name:'Registrations over time',emo:'📈'},
+  {id:'sec-spend',name:'From registration to spend',emo:'💷'},
+  {id:'sec-industry',name:'Industry',emo:'🏭'},
+  {id:'sec-salary',name:'Salaries',emo:'💰',secret:true},
+  {id:'sec-data',name:'Registered businesses',emo:'🏪'}
+];
+const secOn=id=>!(Array.isArray(state.settings.sectionsOff)&&state.settings.sectionsOff.includes(id));
+function paintSections(){
+  for(const x of SECTIONS){
+    const off=!secOn(x.id);
+    const sec=document.getElementById(x.id); if(sec) sec.classList.toggle('off',off);
+    const nav=document.querySelector(`#secnav button[data-go="${x.id}"]`); if(nav) nav.classList.toggle('off',off);
+  }
+  // The data warnings sit under the summary and go with it.
+  const w=$('#postWarn'); if(w) w.classList.toggle('off',!secOn('sec-summary'));
+  const can=SECTIONS.filter(x=>(!x.secret||salaryOn())&&(x.id!=='sec-industry'||!!state.crm));
+  const all=$('#allOff'); if(all) all.hidden=!can.every(x=>!secOn(x.id));
+}
+
+/* =======================================================================
+   Monthly ranks
+   -----------------------------------------------------------------------
+   A bump chart of each BDE's place in the last three pay periods (the 25th
+   to the 24th) and the one the report ends in. Counting matches the league
+   table: registrations by the date the business signed up, activations and
+   the commission they qualify for by the date the customer spent (or by the
+   sign-up date under that setting). A rise of three or more places turns
+   the line into the later period green, a fall of three or more red. The
+   chart follows the BDE and Teams filters but not the dates, and leaves out
+   Inactive codes unless they are picked in the Teams filter.
+   ======================================================================= */
+const BUMP_M={
+  act:{label:'Activations',how:()=>byRegBasis()
+    ?'activations of businesses that registered in each period'
+    :'activations: customers who spent in each period, whenever they registered'},
+  comm:{label:'Commission',how:()=>'activations in each period that qualify for commission'},
+  reg:{label:'Registrations',how:()=>'registrations: businesses signed up in each period'},
+  conv:{label:'Conversion',how:()=>'conversion: activations divided by registrations in each period'}
+};
+const BUMP_KEYS=['act','comm','reg','conv'];
+const BUMP_STEP=3;   // places moved before a line turns green or red
+const ordinal=n=>{ const t=n%100; return n+((t>10&&t<14)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th')); };
+const prevPeriodKey=k=>k%100===1?(Math.floor(k/100)-1)*100+12:k-1;
+const periodMon=k=>periodRange(k).end.toLocaleDateString('en-GB',{month:'short'});
+const bumpFmt=(k,v)=>v==null?'—':(k==='conv'?Math.round(v)+'%':fmt(v));
+const r1=v=>Math.round(v*10)/10;
+
+let bumpMemo={rows:null,key:'',data:null};
+function bumpData(){
+  const f=state.filters;
+  const key=JSON.stringify([f.agents?[...f.agents]:null,f.teams?[...f.teams]:null,state.settings,state.asAt||0]);
+  if(bumpMemo.rows!==state.rows||bumpMemo.key!==key) bumpMemo={rows:state.rows,key,data:bumpCompute()};
+  return bumpMemo.data;
+}
+function bumpCompute(){
+  const end=reportDate(); if(!end) return null;
+  let first=Infinity; const firstReg=new Map();
+  for(const r of state.rows){
+    const t=r[F.REGD]; if(!t||isGlitch(r)) continue;
+    if(t<first) first=t;
+    const id=r[F.AGENT], v=firstReg.get(id);
+    if(v===undefined||t<v) firstReg.set(id,t);
+  }
+  if(first===Infinity) return null;
+  // The period the report ends in and up to three before it.
+  const keys=[periodOf(end)], firstP=periodOf(first);
+  while(keys.length<4&&prevPeriodKey(keys[0])>=firstP) keys.unshift(prevPeriodKey(keys[0]));
+  const P=keys.map((k,i)=>{
+    const rg=periodRange(k), lo=rg.start.getTime();
+    const hi=new Date(rg.end.getFullYear(),rg.end.getMonth(),rg.end.getDate()+1).getTime()-1;
+    return {key:k,lo,hi,to:Math.min(hi,end),cur:i===keys.length-1};
+  });
+  const idx=new Map(keys.map((k,i)=>[k,i]));
+  const f=state.filters, regBasis=byRegBasis(), incM=new Map();
+  let inactive=0;
+  const inc=id=>{
+    let v=incM.get(id);
+    if(v===undefined){
+      const inView=agentInView(id), ina=!f.teams&&teamOf(id)==='Inactive';
+      v=inView&&!ina; if(inView&&ina) inactive++;
+      incM.set(id,v);
+    }
+    return v;
+  };
+  const S=new Map();
+  const cell=(id,i)=>{ let a=S.get(id); if(!a){ a=P.map(()=>({reg:0,act:0,comm:0})); S.set(id,a); } return a[i]; };
+  for(const r of state.rows){
+    if(isGlitch(r)) continue;
+    const id=r[F.AGENT];
+    if(r[F.POST]&&r[F.REGD]){
+      const i=idx.get(periodOf(r[F.REGD]));
+      if(i!==undefined&&inc(id)){
+        const c=cell(id,i); c.reg++;
+        if(regBasis&&r[F.ACTD]){ c.act++; if(qualifies(r)) c.comm++; }
+      }
+    }
+    if(!regBasis&&r[F.ACTD]>0){
+      const i=idx.get(periodOf(r[F.ACTD]));
+      if(i!==undefined&&inc(id)){ const c=cell(id,i); c.act++; if(qualifies(r)) c.comm++; }
+    }
+  }
+  const ids=[...S.keys()];
+  // A BDE takes part in a period once they have started: their first sign-up
+  // in the report falls on or before its last day, and any start or leaving
+  // date set in Settings overlaps it. Before that they are not ranked at all.
+  const live=new Map(ids.map(id=>[id,P.map(p=>{
+    const fr=firstReg.get(id);
+    return fr!==undefined&&fr<=p.hi&&stints(id).some(st=>st.start<=p.hi&&st.end>=p.lo);
+  })]));
+  const value=(id,i,k)=>{
+    if(!live.get(id)[i]) return null;
+    const c=S.get(id)[i];
+    return k==='conv'?(c.reg?c.act/c.reg*100:null):c[k];
+  };
+  const R={};
+  for(const k of BUMP_KEYS){
+    const total=new Map(ids.map(id=>[id,P.reduce((t,_,i)=>t+(value(id,i,k)||0),0)]));
+    const cols=[]; let prev=null;
+    for(let i=0;i<P.length;i++){
+      const list=[];
+      for(const id of ids){ const v=value(id,i,k); if(v!=null) list.push({id,v}); }
+      // Equal figures share a rank; they are drawn in last period's order so
+      // their lines do not cross for nothing.
+      const pp=id=>prev&&prev.has(id)?prev.get(id).pos:1e6;
+      list.sort((a,b)=>(b.v-a.v)||(pp(a.id)-pp(b.id))||(total.get(b.id)-total.get(a.id))||agentName(a.id).localeCompare(agentName(b.id)));
+      const m=new Map(), cnt=new Map();
+      let rank=0;
+      list.forEach((x,j)=>{
+        if(j===0||Math.abs(x.v-list[j-1].v)>1e-9) rank=j+1;
+        m.set(x.id,{v:x.v,rank,pos:j,tie:false,move:0,cls:''});
+        cnt.set(rank,(cnt.get(rank)||0)+1);
+      });
+      for(const e of m.values()) e.tie=cnt.get(e.rank)>1;
+      if(prev) for(const [id,e] of m){
+        const p=prev.get(id); if(!p) continue;
+        // Nothing in either period: a place among the zeros means nothing.
+        if(p.v===0&&e.v===0) continue;
+        e.move=p.rank-e.rank;
+        e.cls=e.move>=BUMP_STEP?'up':e.move<=-BUMP_STEP?'down':'';
+      }
+      cols.push({list:list.map(x=>x.id),m});
+      prev=m;
+    }
+    R[k]=cols;
+  }
+  return {P,ids,S,R,live,inactive,end};
+}
+function bumpW(){
+  const b=$('#bumpBody'); if(!b||!b.clientWidth) return 900;
+  const cs=getComputedStyle(b);
+  return Math.max(260,Math.floor(b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)));
+}
+/* Where everything sits. Phones keep the names on the right only; wider
+   screens name each BDE at both ends. */
+function bumpGeo(D,k,W){
+  const P=D.P, cols=D.R[k], n=P.length, narrow=W<600;
+  const rows=Math.max(1,...cols.map(c=>c.list.length));
+  const rowH=30, top=narrow?50:54;
+  const pw=v=>Math.max(24,String(bumpFmt(k,v)).length*(narrow?6:6.4)+(narrow?10:12));
+  const half=i=>Math.max(24,...cols[i].list.map(id=>pw(cols[i].m.get(id).v)))/2;
+  const nameR=narrow?84:168, nameL=narrow?0:132;
+  const L=(narrow?2:nameL+14)+half(0), R=nameR+10+half(n-1);
+  const room=Math.max(40,W-L-R);
+  const gap=n>1?Math.min(narrow?1e9:260,room/(n-1)):0;
+  const x0=L+(room-gap*(n-1))/2;
+  const X=P.map((_,i)=>x0+gap*i);
+  return {W,H:top+rows*rowH+8,top,rowH,X,narrow,pw,half,cols:cols.map(c=>c.list)};
+}
+function bumpSvg(D,k,g){
+  const P=D.P, cols=D.R[k], n=P.length, X=g.X, Y=pos=>g.top+pos*g.rowH+g.rowH/2;
+  const cut=(t,m)=>t.length>m?t.slice(0,m-1)+'…':t;
+  let head='', back='', front='', nodes='', names='';
+  const bw=Math.min(n>1?(X[1]-X[0])*.74:90,108);
+  head+=`<rect class="colband" x="${r1(X[n-1]-bw/2)}" y="2" width="${r1(bw)}" height="${g.H-4}" rx="10"/>`;
+  P.forEach((p,i)=>{
+    const sub=g.narrow?`to ${dshort(new Date(p.to))}`:`${dshort(new Date(p.lo))} – ${dshort(new Date(p.to))}`;
+    if(!p.cur) head+=`<line class="colrule" x1="${r1(X[i])}" x2="${r1(X[i])}" y1="${g.top-4}" y2="${g.H-4}"/>`;
+    head+=`<g class="colh${p.cur?' cur':''}"><text class="ch" x="${r1(X[i])}" y="19" text-anchor="middle">${esc(periodMon(p.key))}</text>`+
+      `<text class="cs" x="${r1(X[i])}" y="35" text-anchor="middle">${esc(sub)}</text></g>`;
+  });
+  for(const id of D.ids){
+    for(let i=1;i<n;i++){
+      const a=cols[i-1].m.get(id), b=cols[i].m.get(id); if(!a||!b) continue;
+      const x0=X[i-1], x1=X[i], y0=Y(a.pos), y1=Y(b.pos), xm=(x0+x1)/2;
+      const el=`<path class="ln ag${b.cls?' '+b.cls:''}" data-id="${esc(id)}" pathLength="1" d="M${r1(x0)} ${r1(y0)}C${r1(xm)} ${r1(y0)} ${r1(xm)} ${r1(y1)} ${r1(x1)} ${r1(y1)}"/>`;
+      if(b.cls) front+=el; else back+=el;
+    }
+  }
+  cols.forEach((c,i)=>{
+    for(const id of c.list){
+      const e=c.m.get(id), w=g.pw(e.v);
+      nodes+=`<g class="nd ag${e.cls?' '+e.cls:''}" data-id="${esc(id)}" transform="translate(${r1(X[i])} ${r1(Y(e.pos))})">`+
+        `<rect x="${r1(-w/2)}" y="-9" width="${r1(w)}" height="18" rx="9"/><text>${esc(bumpFmt(k,e.v))}</text></g>`;
+    }
+  });
+  const last=cols[n-1], lx=X[n-1]+g.half(n-1)+9;
+  for(const id of last.list){
+    const e=last.m.get(id);
+    const mv=!g.narrow&&e.move?`<tspan class="mv${e.cls?' '+e.cls:''}" dx="6">${e.move>0?'▲':'▼'}${Math.abs(e.move)}</tspan>`:'';
+    names+=`<text class="nm ag" data-id="${esc(id)}" x="${r1(lx)}" y="${r1(Y(e.pos))}"><tspan class="rk">${e.tie?'=':''}${e.rank}</tspan>`+
+      `<tspan dx="6">${esc(cut(agentName(id),g.narrow?9:16))}</tspan>${mv}</text>`;
+  }
+  if(!g.narrow){
+    const fc=cols[0], rx=X[0]-g.half(0)-9;
+    for(const id of fc.list){
+      const e=fc.m.get(id);
+      names+=`<text class="nm ag" data-id="${esc(id)}" x="${r1(rx)}" y="${r1(Y(e.pos))}" text-anchor="end">`+
+        `<tspan>${esc(cut(agentName(id),16))}</tspan><tspan class="rk" dx="6">${e.tie?'=':''}${e.rank}</tspan></text>`;
+    }
+  }
+  const lbl=`${BUMP_M[k].label}: rank of each BDE in ${P.map(p=>periodMon(p.key)).join(', ')}`;
+  return `<svg id="bumpSvg" class="bump" width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${esc(lbl)}">`+
+    `${head}<g class="lns">${back}${front}</g><g class="nds">${nodes}</g><g class="nms">${names}</g><g class="toplayer"></g></svg>`;
+}
+function bumpTop(D,k){
+  const P=D.P, n=P.length, last=D.R[k][n-1], ups=[], downs=[];
+  for(const id of last.list){
+    const e=last.m.get(id);
+    if(e.cls==='up') ups.push([id,e.move]); else if(e.cls==='down') downs.push([id,e.move]);
+  }
+  ups.sort((a,b)=>b[1]-a[1]); downs.sort((a,b)=>a[1]-b[1]);
+  const chip=([id,m],c)=>`<button class="bmchip ${c}" data-bump-id="${esc(id)}" aria-label="${esc(agentName(id))}, ${c==='up'?'up':'down'} ${Math.abs(m)} places">${esc(agentName(id))}<b>${m>0?'▲':'▼'}${Math.abs(m)}</b></button>`;
+  const into=`Into ${periodMon(P[n-1].key)}`;
+  const moves=ups.length||downs.length
+    ? `<span class="bm-h">${into}</span>${ups.map(x=>chip(x,'up')).join('')}${downs.map(x=>chip(x,'down')).join('')}`
+    : `<span class="bm-h">${into}</span><span class="bumphow">nobody moved ${BUMP_STEP} or more places.</span>`;
+  return `<div class="bumptop">
+    <div class="bumplegend"><span><i class="lg up"></i>Up ${BUMP_STEP}+ places</span><span><i class="lg down"></i>Down ${BUMP_STEP}+ places</span><span><i class="lg flat"></i>Smaller move</span></div>
+    <p class="bumphow">Ranked by ${BUMP_M[k].how()}. Tap or click a BDE for their figures.</p>
+    <div class="bumpmoves">${moves}</div>
+  </div>`;
+}
+function renderBump(){
+  const body=$('#bumpBody'), hint=$('#bumpHint'); if(!body) return;
+  const k=BUMP_M[state.bumpMetric]?state.bumpMetric:'act';
+  $('#bumpMetric').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+  const D=bumpData(), W=bumpW(), sd=startDay();
+  const runs=sd===1?'calendar months':`the ${ordinal(sd)} to the ${ordinal(sd-1)}`;
+  hint.textContent=`Last three pay periods and the current one (${runs}). Uses the BDE and Teams filters, not the dates${D&&D.inactive?'; Inactive codes are left out':''}.`;
+  const empty=t=>{ body.innerHTML=`<p class="auditempty">${t}</p>`; state._bump=null; };
+  if(!D) return empty('No registrations to rank yet.');
+  if(D.P.length<2) return empty('Ranks need at least two pay periods in the report.');
+  if(!D.R[k].some(c=>c.list.length)) return empty('No BDEs in view. Check the BDE and Teams filters.');
+  if(state.bumpSel&&!D.ids.includes(state.bumpSel)) state.bumpSel=null;
+  const B=state._bump;
+  if(!(B&&B.D===D&&B.k===k&&B.W===W&&body.querySelector('#bumpSvg'))){
+    const g=bumpGeo(D,k,W);
+    body.innerHTML=bumpTop(D,k)+`<div class="bumpwrap" tabindex="0" aria-label="Monthly ranks chart. Use the up and down arrows to step through BDEs.">${bumpSvg(D,k,g)}</div><div id="bumpPin"></div>`;
+    state._bump={D,k,W,g};
+    if(state._bumpAnim){
+      state._bumpAnim=false;
+      const svg=$('#bumpSvg'); svg.classList.add('draw');
+      setTimeout(()=>svg.classList.remove('draw'),900);
+    }
+  }
+  bumpPaint();
+}
+/* Picking or pointing at a BDE: their line comes to the front, the rest
+   fade, and the picked one's figures show underneath. No redraw needed. */
+function bumpPaint(){
+  const svg=$('#bumpSvg'), B=state._bump; if(!svg||!B) return;
+  const id=state._bumpHover||state.bumpSel;
+  const top=svg.querySelector('.toplayer'); top.textContent='';
+  svg.querySelectorAll('.ag.on').forEach(el=>el.classList.remove('on'));
+  svg.classList.toggle('focus',!!id);
+  if(id) svg.querySelectorAll(`.ag[data-id="${CSS.escape(String(id))}"]`).forEach(el=>{
+    el.classList.add('on');
+    if(!el.classList.contains('nm')) top.appendChild(el.cloneNode(true));
+  });
+  document.querySelectorAll('#bumpBody .bmchip').forEach(c=>c.classList.toggle('sel',c.dataset.bumpId===state.bumpSel));
+  const pin=$('#bumpPin'); if(pin) pin.innerHTML=state.bumpSel?bumpPin(B.D,state.bumpSel):'';
+}
+function bumpPin(D,id){
+  const P=D.P, k0=state._bump.k;
+  const cell=(k,i)=>{
+    const e=D.R[k][i].m.get(id), on=k===k0?' on':'';
+    if(!e) return `<div class="bp-c none${on}">—<small>${D.live.get(id)[i]?'no sign-ups':'not started'}</small></div>`;
+    const mv=e.move?` <span class="mv${e.cls?' '+e.cls:''}">${e.move>0?'▲':'▼'}${Math.abs(e.move)}</span>`:'';
+    return `<div class="bp-c${on}"><b>${bumpFmt(k,e.v)}</b><small>${e.tie?'=':''}${ordinal(e.rank)}${mv}</small></div>`;
+  };
+  return `<div class="bumppin" role="region" aria-label="${esc(agentName(id))}, figures by pay period">
+    <div class="bp-h">
+      <div class="bp-who"><b>${esc(agentName(id))}</b><span>#${esc(id)} · ${esc(teamLabel(teamOf(id)))}</span></div>
+      <div class="bp-nav">
+        <button class="btn" data-bump="prev" aria-label="BDE ranked above">‹</button>
+        <button class="btn" data-bump="next" aria-label="BDE ranked below">›</button>
+        <button class="btn" data-bump="close" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="bp-g" style="grid-template-columns:minmax(0,1.3fr) repeat(${P.length},minmax(0,1fr))">
+      <div class="bp-hd"></div>${P.map(p=>`<div class="bp-hd${p.cur?' cur':''}">${esc(periodMon(p.key))}</div>`).join('')}
+      ${BUMP_KEYS.map(k=>`<div class="bp-k${k===k0?' on':''}">${BUMP_M[k].label}</div>${P.map((_,i)=>cell(k,i)).join('')}`).join('')}
+    </div>
+  </div>`;
+}
+/* The BDE under a point on the chart: the nearest period, then the row. */
+function bumpAt(e){
+  const B=state._bump, svg=$('#bumpSvg'); if(!B||!svg) return null;
+  const g=B.g, r=svg.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(y<g.top-6||y>g.H) return null;
+  let bi=0, bd=Infinity;
+  g.X.forEach((cx,i)=>{ const d=Math.abs(x-cx); if(d<bd){ bd=d; bi=i; } });
+  const pos=Math.floor((y-g.top)/g.rowH), list=g.cols[bi];
+  return pos>=0&&pos<list.length?list[pos]:null;
+}
+/* Above and below in the latest period the BDE appears in. */
+function bumpStep(dir){
+  const B=state._bump; if(!B) return;
+  const cols=B.g.cols, id=state.bumpSel;
+  let list=cols[cols.length-1];
+  if(id) for(let i=cols.length-1;i>=0;i--) if(cols[i].includes(id)){ list=cols[i]; break; }
+  if(!list.length) return;
+  const at=id?list.indexOf(id):-1;
+  state.bumpSel=at<0?list[dir>0?0:list.length-1]:list[Math.max(0,Math.min(list.length-1,at+dir))];
+  bumpPaint();
+}
+(function(){
+  const seg=$('#bumpMetric'), body=$('#bumpBody');
+  if(!seg||!body) return;
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-k]'); if(!b||b.dataset.k===state.bumpMetric) return;
+    state.bumpMetric=b.dataset.k; state._bumpAnim=true; renderBump();
+  });
+  body.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse') return;
+    const id=e.target.closest('#bumpSvg')?bumpAt(e):null;
+    if(id!==(state._bumpHover||null)){ state._bumpHover=id; bumpPaint(); }
+  });
+  body.addEventListener('pointerleave',()=>{ if(state._bumpHover){ state._bumpHover=null; bumpPaint(); } });
+  body.addEventListener('click',e=>{
+    const nav=e.target.closest('[data-bump]');
+    if(nav){
+      if(nav.dataset.bump==='close') state.bumpSel=null;
+      else return bumpStep(nav.dataset.bump==='next'?1:-1);
+      return bumpPaint();
+    }
+    const chip=e.target.closest('[data-bump-id]');
+    if(chip){ state.bumpSel=chip.dataset.bumpId===state.bumpSel?null:chip.dataset.bumpId; return bumpPaint(); }
+    if(!e.target.closest('#bumpSvg')) return;
+    const id=bumpAt(e);
+    state.bumpSel=id&&id!==state.bumpSel?id:null;
+    bumpPaint();
+  });
+  body.addEventListener('keydown',e=>{
+    if(!e.target.closest('.bumpwrap')) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); bumpStep(e.key==='ArrowDown'?1:-1); }
+    else if(e.key==='Escape'&&state.bumpSel){ state.bumpSel=null; bumpPaint(); }
+  });
+})();
+let bumpRsz=null;
+window.addEventListener('resize',()=>{
+  clearTimeout(bumpRsz);
+  bumpRsz=setTimeout(()=>{
+    if(!state.rows.length||state.view==='audit'||!secOn('sec-bump')) return;
+    if(state._bump&&Math.abs(bumpW()-state._bump.W)>24) renderBump();
+  },160);
+});
+
 /* ---- section navigation ---- */
-const NAV_ALL=['sec-summary','sec-league','sec-compare','sec-teams','sec-trend','sec-spend','sec-industry','sec-salary','sec-data'];
-const NAV=()=>NAV_ALL.filter(id=>((id!=='sec-salary'&&id!=='sec-compare')||salaryOn())&&(id!=='sec-industry'||!!state.crm));
+const NAV_ALL=['sec-summary','sec-league','sec-compare','sec-teams','sec-bump','sec-trend','sec-spend','sec-industry','sec-salary','sec-data'];
+const NAV=()=>NAV_ALL.filter(id=>((id!=='sec-salary'&&id!=='sec-compare')||salaryOn())&&(id!=='sec-industry'||!!state.crm)&&secOn(id));
 /* Sections must clear the sticky header when scrolled to, and the header
    changes height as it wraps, so measure it rather than guessing. */
 /* A table that fits its card needs no sideways scroll, and without one its
@@ -6492,7 +7007,7 @@ let trendRsz=null;
 window.addEventListener('resize',()=>{
   clearTimeout(trendRsz);
   trendRsz=setTimeout(()=>{
-    if(!state.rows.length||state.view==='audit'||state.trendMode!=='team') return;
+    if(!state.rows.length||state.view==='audit'||state.trendMode!=='team'||!secOn('sec-trend')) return;
     if(Math.abs(chartW()-(state._trendW||0))>24) renderTrend(filtered(),activeKeys());
   },160);
 });
