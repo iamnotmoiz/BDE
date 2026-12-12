@@ -1207,6 +1207,52 @@ table.tcslice .tsw{vertical-align:0}
   .bp-g>div{padding:4px 4px}
   .bp-g .bp-c small{font-size:10.5px}
 }
+
+/* ---------- Settings: every section folds away ----------
+   Each group is a card that opens with a tap and starts closed, so Settings
+   opens as a short list of titles rather than one long form. */
+.modal.settings .setmore{margin-top:8px;padding:0 14px;background:var(--surface)}
+.modal.settings .body>.setmore:first-child{margin-top:0}
+.modal.settings .setmore[open]{padding-bottom:16px;background:var(--surface-2)}
+.modal.settings .setmore>summary{list-style:none;display:flex;align-items:center;min-height:48px;margin:0 -14px;
+  padding:8px 14px;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;user-select:none;
+  -webkit-tap-highlight-color:transparent;transition:background .15s var(--ease)}
+.modal.settings .setmore>summary::-webkit-details-marker{display:none}
+.modal.settings .setmore>summary::after{content:'';flex:none;margin-left:auto;padding-left:12px;width:16px;height:16px;
+  background:var(--chev) no-repeat right center/12px 12px;transition:transform .2s var(--ease)}
+.modal.settings .setmore[open]>summary::after{transform:rotate(180deg)}
+.modal.settings .setmore>summary:hover{background:var(--hover)}
+.modal.settings .setmore[open]>summary{border-radius:var(--r-md) var(--r-md) 0 0}
+.modal.settings .setmore>summary .emo{font-size:15px;width:20px;margin-right:10px;text-align:center;flex:none}
+.modal.settings .setmore>summary .info::after{bottom:auto;top:calc(100% + 8px)}
+.modal.settings .setmore>summary+*{margin-top:4px}
+.modal.settings .setmore>:last-child{margin-bottom:0}
+.modal.settings .setmore .setnote:first-of-type{margin-top:4px}
+@media (max-width:560px){
+  .modal.settings header{padding:12px 14px}
+  .modal.settings .body{padding:12px}
+  .modal.settings footer{padding:12px 14px}
+  .modal.settings .setmore{padding:0 12px}
+  .modal.settings .setmore>summary{margin:0 -12px;padding:8px 12px;min-height:52px}
+  .modal.settings .setgrid .field.wide{grid-column:1/-1}
+  .modal.settings .setgrid select{width:100%}
+  /* One scroll for the whole panel: no box scrolling inside it. */
+  .modal.settings .setlist{max-height:none;overflow:visible;padding-right:0}
+  .modal.settings .setrow:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0}
+  /* 16px text stops iPhones zooming in when a field is tapped. */
+  .modal.settings input[type=text],.modal.settings input[type=number],.modal.settings input[type=date],.modal.settings select{font-size:16px}
+  .modal.settings input[type=number].inl{width:58px;min-height:34px}
+  /* The date takes the space under the agent number, the team the space
+     under the download button, so both have room at 16px. */
+  .modal.settings .setrow{grid-template-columns:40px minmax(0,.85fr) minmax(0,1.15fr) 36px}
+  .modal.settings .setrow select{padding-left:8px;padding-right:24px;background-position:right 7px center}
+  .modal.settings .setrow input[type=date]{grid-column:1/3}
+  .modal.settings .setrow select{grid-column:3/5}
+}
+/* Room for "Remaining team" and "Inactive codes (auto)" in the team box. */
+@media (min-width:561px){
+  .modal.settings .setrow,.modal.settings .sethead{grid-template-columns:52px 1fr 148px 156px 34px}
+}
 </style>
 </head>
 <body>
@@ -4995,24 +5041,25 @@ function openSettings(){
       <button class="btn btn-quiet" data-close="1">Close</button>
     </header>
     <div class="body">
-      <h4 class="seth"><span class="emo">&#127919;</span>Targets</h4>
-      <div class="setgrid">
+      <details class="setmore">
+        <summary><span class="emo">&#127919;</span>Targets</summary>
+        <div class="setgrid">
         <div class="field"><label for="setDefault">Target signups/day</label>
           <input type="number" id="setDefault" min="0" step="1" value="${esc(state.settings.dailyTarget)}"></div>
         <div class="field"><label for="setActTarget">Target activations/day
           <i class="info" tabindex="0" data-tip="Drawn as a dashed line on the charts. Per BDE it is this many a working day, or five times that a week; for the whole team it is multiplied by the number of BDEs shown.">i</i></label>
           <input type="number" id="setActTarget" min="0" step="1" value="${esc(state.settings.actTarget??3)}"></div>
-        <div class="field" style="flex:1 1 240px"><label for="setActBasis">Count an activation in
+        <div class="field wide"><label for="setActBasis">Count an activation in
           <i class="info" tabindex="0" data-tip="A business registered in one week often spends in a later one. This decides which week its activation and commission appear against on the dashboard. Salaries always pay commission on the date the customer spent, whichever option is chosen.">i</i></label>
           <select id="setActBasis">
             <option value="activation"${!byRegBasis()?' selected':''}>The week the customer spent</option>
             <option value="registration"${byRegBasis()?' selected':''}>The week the business registered</option>
           </select></div>
-      </div>
-
+        </div>
+      </details>
       <details class="setmore">
         <summary><span class="emo">&#129513;</span>Sections on the dashboard</summary>
-        <p class="setnote" style="margin-top:8px">Switch a section off to hide it, and its button in the top bar. Saved on this device.</p>
+        <p class="setnote">Switch a section off to hide it, and its button in the top bar. Saved on this device.</p>
         <div class="secgrid">${SECTIONS.filter(x=>!x.secret||salaryOn()).map(x=>`
           <label class="switch"><input type="checkbox" data-sec="${x.id}"${secOn(x.id)?' checked':''}><span class="track" aria-hidden="true"></span><span class="emo" aria-hidden="true">${x.emo}</span><span>${esc(x.name)}${x.id==='sec-industry'&&!state.crm?'<small>needs a Celero report</small>':''}</span></label>`).join('')}
         </div>
@@ -5034,8 +5081,10 @@ function openSettings(){
             <i class="info" tabindex="0" data-tip="New rule: a tiered amount by spend, provided the business activates within this many months of registering. Activating later earns nothing, however much is spent.">i</i></label>
             <input type="number" id="cmNew" min="0" max="24" step="1" value="${esc(commCfg().newMonths)}"></div>
         </div>
-        <h4 class="seth" style="margin-top:16px"><span class="emo">&#128202;</span>New rule tiers
-          <i class="info" tabindex="0" data-tip="A business earns the amount for the highest tier its spend reaches. Spend is what it spent in its first 30 days, the F30d_ops column in the AB report converted from US dollars to pounds, so money spent later does not count.">i</i></h4>
+      </details>
+      <details class="setmore">
+        <summary><span class="emo">&#128202;</span>New rule tiers
+          <i class="info" tabindex="0" data-tip="A business earns the amount for the highest tier its spend reaches. Spend is what it spent in its first 30 days, the F30d_ops column in the AB report converted from US dollars to pounds, so money spent later does not count.">i</i></summary>
         <div class="tiergrid">
           <span class="tierhead">Spend from (£)</span><span class="tierhead">Commission (£)</span>
           ${commCfg().tiers.map((t,i)=>`
@@ -5062,9 +5111,10 @@ function openSettings(){
             <i class="info" tabindex="0" data-tip="The period ending on the 24th of a month is paid on this day of the month after. At 25 and 5, the payslip on 5 September covers 25 July to 24 August.">i</i></label>
             <input type="number" id="setPayDay" min="1" max="28" step="1" value="${esc(state.settings.payDay)}"></div>
         </div>
-
-        <h4 class="seth" style="margin-top:18px"><span class="emo">&#127974;</span>Tax and National Insurance
-          <i class="info" tabindex="0" data-tip="Defaults are the England, Wales and Northern Ireland figures. Scotland has different income tax bands. Tax is estimated month by month, whereas real PAYE is cumulative across the tax year, so figures are for planning rather than payroll.">i</i></h4>
+      </details>
+      <details class="setmore">
+        <summary><span class="emo">&#127974;</span>Tax and National Insurance
+          <i class="info" tabindex="0" data-tip="Defaults are the England, Wales and Northern Ireland figures. Scotland has different income tax bands. Tax is estimated month by month, whereas real PAYE is cumulative across the tax year, so figures are for planning rather than payroll.">i</i></summary>
         <div class="setgrid">
           <div class="field"><label for="taxPA">Personal allowance (£)</label><input type="number" id="taxPA" step="10" value="${esc(state.settings.tax.personalAllowance)}"></div>
           <div class="field"><label for="taxHF">Higher rate starts (£)</label><input type="number" id="taxHF" step="10" value="${esc(state.settings.tax.higherFrom)}"></div>
@@ -5079,8 +5129,8 @@ function openSettings(){
         </div>
       </details>
       `:''}
-      <h4 class="seth"><span class="emo">&#128101;</span>Each BDE
-        <i class="info" tabindex="0" data-tip="A start date limits commission to businesses that both registered and spent on or after that day, so a new starter does not inherit anyone else's back catalogue. Leave it empty if the person has held the code throughout. The team decides who appears under the Teams filter.">i</i></h4>
+      <details class="setmore">
+        <summary><span class="emo">&#128101;</span>Teams</summary>
       <label class="setswitch">
         <input type="checkbox" id="aiOn"${aiCfg().on?' checked':''}>
         <span>Put BDEs in the Remaining team into Inactive codes when they have fewer than
@@ -5094,6 +5144,10 @@ function openSettings(){
         ${TEAMS.filter(t=>t!=='Inactive').map(t=>`<div class="field"><label for="tn-${esc(t.replace(/\s/g,''))}">${esc(t)} name</label>
           <input type="text" id="tn-${esc(t.replace(/\s/g,''))}" data-team-name="${esc(t)}" value="${esc((state.settings.teamNames||{})[t]||'')}" placeholder="${esc(t)}"></div>`).join('')}
       </div>
+      </details>
+      <details class="setmore">
+        <summary><span class="emo">&#129489;&#8205;&#128188;</span>Each BDE
+          <i class="info" tabindex="0" data-tip="A start date limits commission to businesses that both registered and spent on or after that day, so a new starter does not inherit anyone else's back catalogue. Leave it empty if the person has held the code throughout. The team decides who appears under the Teams filter.">i</i></summary>
       ${ags.length?`<div class="sethead"><span>Agent</span><span>Person</span><span>Started</span><span>Team</span><span></span></div>
       <div class="setlist" id="empList">${ags.map(a=>{
         const x=(state.settings.employment[a]&&state.settings.employment[a][0])||{n:state.settings.names[a]||'',s:''};
@@ -5110,6 +5164,7 @@ function openSettings(){
           </button>
         </div>`;
       }).join('')}</div>`:'<p class="setnote">Upload a report to set up your BDE list.</p>'}
+      </details>
     </div>
     <footer>
       <button class="btn btn-danger" data-clear="1">Reset all data</button>
@@ -5190,6 +5245,7 @@ function openSettings(){
     if(e.target.matches('input[type=text],input[type=number]')) schedule(450);
   });
   wrap.addEventListener('click',e=>{
+    if(e.target.closest('summary .info')){ e.preventDefault(); return; }
     const ex=e.target.closest('[data-export]');
     if(ex){ flush(); applySettings(); exportAgent(ex.dataset.export); return; }
     if(e.target===wrap||e.target.closest('[data-close]')) return close();
