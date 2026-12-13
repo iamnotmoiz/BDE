@@ -1289,8 +1289,8 @@ table.tcslice .tsw{vertical-align:0}
       <button data-go="sec-summary"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg><span>Summary</span></button>
       <button data-go="sec-league"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 14V7M8 14V2.5M11.5 14v-4.5"/><path d="M1.5 14.5h13"/></svg><span>Leaderboard</span></button>
       <button data-go="sec-compare"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h10.5M10 2.5 12.5 5 10 7.5"/><path d="M14 11H3.5M6 8.5 3.5 11 6 13.5"/></svg><span>Compare</span></button>
-      <button data-go="sec-teams"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.2"/><path d="M1.5 13.5c0-2.3 1.8-4 4-4s4 1.7 4 4"/><circle cx="11.3" cy="5.6" r="1.8"/><path d="M10.6 9.6c.2 0 .5-.1.7-.1 1.9 0 3.2 1.6 3.2 3.6"/></svg><span>Teams</span></button>
       <button data-go="sec-bump"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5h2.2c2.2 0 3.6 7 6.6 7h4.2M1.5 11.5h2.2c2.2 0 3.6-7 6.6-7h4.2"/></svg><span>Ranks</span></button>
+      <button data-go="sec-teams"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.2"/><path d="M1.5 13.5c0-2.3 1.8-4 4-4s4 1.7 4 4"/><circle cx="11.3" cy="5.6" r="1.8"/><path d="M10.6 9.6c.2 0 .5-.1.7-.1 1.9 0 3.2 1.6 3.2 3.6"/></svg><span>Teams</span></button>
       <button data-go="sec-trend"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 11.5 5.5 6l3 3 5.5-7"/><path d="M1.5 14.5h13"/></svg><span>Graphs</span></button>
       <button data-go="sec-spend"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M6 8h3.5M6.6 11.2h4M9.6 11.2c-2 0-3-1-3-2.8V6.9c0-1.3.9-2.2 2.2-2.2 1 0 1.7.4 2.1 1"/></svg><span>Spend</span></button>
       <button data-go="sec-industry" class="hidden"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 14.5h13M2.5 14.5V7l3.5 2.2V7l3.5 2.2V3.5h4v11"/></svg><span>Industry</span></button>
@@ -1408,23 +1408,6 @@ table.tcslice .tsw{vertical-align:0}
       <div class="panel-body" id="cmpBody"></div>
     </section>
 
-    <!-- team growth -->
-    <section class="panel" id="sec-teams">
-      <div class="panel-head">
-        <div class="ph-title">
-          <h2><span class="emo">👥</span>Team growth</h2>
-          <span class="hint" id="tcHint"></span>
-        </div>
-        <div class="ph-tools">
-          <div class="seg" id="tcMode" role="group" aria-label="Periods by">
-            <button data-k="month" aria-pressed="false">Months</button>
-            <button data-k="range" aria-pressed="true">Dates</button>
-          </div>
-        </div>
-      </div>
-      <div class="panel-body" id="tcBody"></div>
-    </section>
-
     <!-- monthly ranks -->
     <section class="panel" id="sec-bump">
       <div class="panel-head">
@@ -1442,11 +1425,28 @@ table.tcslice .tsw{vertical-align:0}
           <select id="bumpSpan" aria-label="Months to compare with the current one">
             <option value="3">Last 3 months vs current</option>
             <option value="2">Last 2 months vs current</option>
-            <option value="1">Last month vs current</option>
+            <option value="1" selected>Last month vs current</option>
           </select>
         </div>
       </div>
       <div class="panel-body" id="bumpBody"></div>
+    </section>
+
+    <!-- team growth -->
+    <section class="panel" id="sec-teams">
+      <div class="panel-head">
+        <div class="ph-title">
+          <h2><span class="emo">👥</span>Team growth</h2>
+          <span class="hint" id="tcHint"></span>
+        </div>
+        <div class="ph-tools">
+          <div class="seg" id="tcMode" role="group" aria-label="Periods by">
+            <button data-k="month" aria-pressed="false">Months</button>
+            <button data-k="range" aria-pressed="true">Dates</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body" id="tcBody"></div>
     </section>
 
     <!-- trend -->
@@ -1628,7 +1628,7 @@ const state={
   filters:{mode:'week',wFrom:null,wTo:null,dFrom:null,dTo:null,agents:null,teams:null,q:''},
   sort:{key:'reg',dir:-1},
   trendMode:'team', grain:'week', drawerGrain:'week', detailShow:'all', openAgent:null, openSalary:null, salaryMonths:6, showWeekends:true, detailLimit:60,
-  bumpMetric:'act', bumpSpan:3, bumpSel:null,
+  bumpMetric:'act', bumpSpan:1, bumpSel:null,
   view:'dashboard', crm:null, auditShow:'missing', auditLimit:150, auditTill:null, fixes:{},
   auditSort:{key:'date',dir:1}, auditAgent:'130', auditFrom:null, indSort:{key:'spend',dir:-1},
   salarySort:{key:'total',dir:-1},
@@ -2569,8 +2569,22 @@ async function handleFile(file){
    Persistence
    ======================================================================= */
 const DEFAULT_FILTERS={mode:'week',wFrom:null,wTo:null,dFrom:null,dTo:null,agents:null,teams:null,q:''};
-/* Filters and view toggles survive a refresh and a new upload; only the
-   Reset filters button clears them. */
+/* The Teams filter opens on London East every time the page opens, and the
+   Reset filters button goes back to that. If no team is called London East
+   it opens on all teams. */
+function homeTeams(){
+  const names=state.settings.teamNames||{};
+  const t=TEAMS.find(k=>k!=='Inactive'&&(names[k]||'').trim().toLowerCase()==='london east');
+  return t?new Set([t]):null;
+}
+const defaultFilters=()=>Object.assign({},DEFAULT_FILTERS,{teams:homeTeams()});
+function isHomeTeams(teams){
+  const h=homeTeams();
+  if(!h||!teams) return !h&&!teams;
+  return teams.size===h.size&&[...h].every(t=>teams.has(t));
+}
+/* Other filters and view toggles survive a refresh and a new upload; only
+   the Reset filters button clears them. */
 function saveView(){
   const f=state.filters;
   store.set(K_VIEW,JSON.stringify({
@@ -2682,7 +2696,7 @@ function filterCount(){
     if(keys.length&&f.wTo!=null&&f.wTo!==keys[keys.length-1]) n++;
   }
   if(f.agents) n++;
-  if(f.teams) n++;
+  if(!isHomeTeams(f.teams)) n++;
   if(f.q) n++;
   return n;
 }
@@ -3780,7 +3794,7 @@ function renderFilters(){
   const counts={};
   for(const a of ags){ const t=teamOf(a); counts[t]=(counts[t]||0)+1; }
   const tSel=f.teams?f.teams.size:teamOpts.length;
-  $('#btnTeams').textContent = (!f.teams||tSel===teamOpts.length) ? 'All teams' : `${tSel} of ${teamOpts.length} teams`;
+  $('#btnTeams').textContent = (!f.teams||tSel===teamOpts.length) ? 'All teams' : tSel===1 ? teamLabel([...f.teams][0]) : `${tSel} of ${teamOpts.length} teams`;
   $('#teamDrop').innerHTML=
     `<div class="bar"><button class="linkish" data-tall="1">Select all</button><button class="linkish" data-tall="0">Clear</button></div>`+
     teamOpts.map(t=>`<label class="row"><input type="checkbox" value="${esc(t)}"${(!f.teams||f.teams.has(t))?' checked':''}><span>${esc(teamLabel(t))} <span style="color:var(--ink-3)">${counts[t]||0}</span></span></label>`).join('');
@@ -5286,9 +5300,9 @@ function openSettings(){
           tax:{personalAllowance:12570,taperFrom:100000,higherFrom:50270,additionalFrom:125140,
                basicRate:20,higherRate:40,additionalRate:45,
                niPrimary:12570,niUpper:50270,niMain:8,niUpperRate:2}};
-        state.filters=Object.assign({},DEFAULT_FILTERS);
         state.openAgent=null;
         seedLondonEast();   // the team is a baseline, not data, so it survives a reset
+        state.filters=defaultFilters();
         close(); render();
         toast('All data reset'+(state._freed?` \u00b7 ${mb(state._freed)} freed from this browser`:''));
       });
@@ -5459,7 +5473,7 @@ $('#teamDrop').addEventListener('click',e=>{
   }
 });
 $('#btnReset').onclick=()=>{
-  state.filters=Object.assign({},DEFAULT_FILTERS);
+  state.filters=defaultFilters();
   store.del(K_VIEW);
   $('#search').value=''; state.detailLimit=60;
   saveView(); render();
@@ -6672,8 +6686,8 @@ const SECTIONS=[
   {id:'sec-summary',name:'Summary',emo:'📋'},
   {id:'sec-league',name:'League table',emo:'🏆'},
   {id:'sec-compare',name:'Comparison',emo:'⚖️',secret:true},
-  {id:'sec-teams',name:'Team growth',emo:'👥'},
   {id:'sec-bump',name:'Monthly ranks',emo:'🏅'},
+  {id:'sec-teams',name:'Team growth',emo:'👥'},
   {id:'sec-trend',name:'Registrations over time',emo:'📈'},
   {id:'sec-spend',name:'From registration to spend',emo:'💷'},
   {id:'sec-industry',name:'Industry',emo:'🏭'},
@@ -6932,7 +6946,7 @@ function renderBump(){
   hint.textContent=`Pay periods run ${runs}. Uses the BDE and Teams filters, not the dates${D&&D.inactive?'; Inactive codes are left out':''}.`;
   // Up to three months before the current one, as far as the report goes back.
   const most=D?Math.max(1,Math.min(3,D.P.length-1)):3;
-  const span=Math.max(1,Math.min(state.bumpSpan||3,most));
+  const span=Math.max(1,Math.min(state.bumpSpan||1,most));
   const sel=$('#bumpSpan');
   if(sel){ [...sel.options].forEach(o=>{ o.disabled=+o.value>most; }); sel.value=String(span); }
   const empty=t=>{ body.innerHTML=`<p class="auditempty">${t}</p>`; state._bump=null; };
@@ -7024,7 +7038,7 @@ function bumpStep(dir){
     state.bumpMetric=b.dataset.k; state._bumpAnim=true; renderBump();
   });
   const span=$('#bumpSpan');
-  if(span) span.addEventListener('change',()=>{ state.bumpSpan=+span.value||3; state._bumpAnim=true; renderBump(); });
+  if(span) span.addEventListener('change',()=>{ state.bumpSpan=+span.value||1; state._bumpAnim=true; renderBump(); });
   body.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse') return;
     const id=e.target.closest('#bumpSvg')?bumpAt(e):null;
@@ -7061,7 +7075,7 @@ window.addEventListener('resize',()=>{
 });
 
 /* ---- section navigation ---- */
-const NAV_ALL=['sec-summary','sec-league','sec-compare','sec-teams','sec-bump','sec-trend','sec-spend','sec-industry','sec-salary','sec-data'];
+const NAV_ALL=['sec-summary','sec-league','sec-compare','sec-bump','sec-teams','sec-trend','sec-spend','sec-industry','sec-salary','sec-data'];
 const NAV=()=>NAV_ALL.filter(id=>((id!=='sec-salary'&&id!=='sec-compare')||salaryOn())&&(id!=='sec-industry'||!!state.crm)&&secOn(id));
 /* Sections must clear the sticky header when scrolled to, and the header
    changes height as it wraps, so measure it rather than guessing. */
@@ -7341,6 +7355,7 @@ if(!state.rows.length&&state.meta&&state.meta.notKept){
 }
 seedLondonEast();
 const teamsMoved=normaliseTeams();
+state.filters.teams=homeTeams();   // opens on London East whatever was picked last time
 if(state.rows.length) reconcileFilters();
 // Put the saved toggles and search box back where the user left them.
 (function syncControls(){
