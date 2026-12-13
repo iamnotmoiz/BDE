@@ -1195,6 +1195,7 @@ table.tcslice .tsw{vertical-align:0}
   .secnav button,.secnav button[aria-current="true"]{padding:0 2px;border:0}
 }
 @media (max-width:560px){
+  #bumpSpan{width:100%;min-height:40px;font-size:16px}
   .bumpseg{width:100%;display:grid;grid-template-columns:1fr 1fr}
   .bumpseg button{min-width:0;padding:0 6px;min-height:38px;font-size:13px}
   .bmchip{min-height:36px}
@@ -1438,6 +1439,11 @@ table.tcslice .tsw{vertical-align:0}
             <button data-k="reg" aria-pressed="false">Registrations</button>
             <button data-k="conv" aria-pressed="false">Conversion</button>
           </div>
+          <select id="bumpSpan" aria-label="Months to compare with the current one">
+            <option value="3">Last 3 months vs current</option>
+            <option value="2">Last 2 months vs current</option>
+            <option value="1">Last month vs current</option>
+          </select>
         </div>
       </div>
       <div class="panel-body" id="bumpBody"></div>
@@ -1622,7 +1628,7 @@ const state={
   filters:{mode:'week',wFrom:null,wTo:null,dFrom:null,dTo:null,agents:null,teams:null,q:''},
   sort:{key:'reg',dir:-1},
   trendMode:'team', grain:'week', drawerGrain:'week', detailShow:'all', openAgent:null, openSalary:null, salaryMonths:6, showWeekends:true, detailLimit:60,
-  bumpMetric:'act', bumpSel:null,
+  bumpMetric:'act', bumpSpan:3, bumpSel:null,
   view:'dashboard', crm:null, auditShow:'missing', auditLimit:150, auditTill:null, fixes:{},
   auditSort:{key:'date',dir:1}, auditAgent:'130', auditFrom:null, indSort:{key:'spend',dir:-1},
   salarySort:{key:'total',dir:-1},
@@ -6777,43 +6783,57 @@ function bumpCompute(){
     const fr=firstReg.get(id);
     return fr!==undefined&&fr<=p.hi&&stints(id).some(st=>st.start<=p.hi&&st.end>=p.lo);
   })]));
-  const value=(id,i,k)=>{
-    if(!live.get(id)[i]) return null;
-    const c=S.get(id)[i];
+  return {P,ids,S,live,inactive,end,views:new Map()};
+}
+/* One measure over the chosen months. Each month is ranked on its own; then
+   each BDE gets one colour for the whole line, from their place in the first
+   month against the current one, whatever happened in between: green for 3
+   or more places up, red for 3 or more down, grey otherwise. Only BDEs who
+   signed up or activated someone in those months are shown. */
+function bumpView(D,k,span){
+  const key=k+'|'+span;
+  let V=D.views.get(key); if(V) return V;
+  const n=Math.min(span+1,D.P.length), off=D.P.length-n, P=D.P.slice(off);
+  const ids=D.ids.filter(id=>D.S.get(id).slice(off).some(c=>c.reg||c.act));
+  const value=(id,i)=>{
+    if(!D.live.get(id)[off+i]) return null;
+    const c=D.S.get(id)[off+i];
     return k==='conv'?(c.reg?c.act/c.reg*100:null):c[k];
   };
-  const R={};
-  for(const k of BUMP_KEYS){
-    const total=new Map(ids.map(id=>[id,P.reduce((t,_,i)=>t+(value(id,i,k)||0),0)]));
-    const cols=[]; let prev=null;
-    for(let i=0;i<P.length;i++){
-      const list=[];
-      for(const id of ids){ const v=value(id,i,k); if(v!=null) list.push({id,v}); }
-      // Equal figures share a rank; they are drawn in last period's order so
-      // their lines do not cross for nothing.
-      const pp=id=>prev&&prev.has(id)?prev.get(id).pos:1e6;
-      list.sort((a,b)=>(b.v-a.v)||(pp(a.id)-pp(b.id))||(total.get(b.id)-total.get(a.id))||agentName(a.id).localeCompare(agentName(b.id)));
-      const m=new Map(), cnt=new Map();
-      let rank=0;
-      list.forEach((x,j)=>{
-        if(j===0||Math.abs(x.v-list[j-1].v)>1e-9) rank=j+1;
-        m.set(x.id,{v:x.v,rank,pos:j,tie:false,move:0,cls:''});
-        cnt.set(rank,(cnt.get(rank)||0)+1);
-      });
-      for(const e of m.values()) e.tie=cnt.get(e.rank)>1;
-      if(prev) for(const [id,e] of m){
-        const p=prev.get(id); if(!p) continue;
-        // Nothing in either period: a place among the zeros means nothing.
-        if(p.v===0&&e.v===0) continue;
-        e.move=p.rank-e.rank;
-        e.cls=e.move>=BUMP_STEP?'up':e.move<=-BUMP_STEP?'down':'';
-      }
-      cols.push({list:list.map(x=>x.id),m});
-      prev=m;
-    }
-    R[k]=cols;
+  const total=new Map(ids.map(id=>[id,P.reduce((t,_,i)=>t+(value(id,i)||0),0)]));
+  const cols=[]; let prev=null;
+  for(let i=0;i<n;i++){
+    const list=[];
+    for(const id of ids){ const v=value(id,i); if(v!=null) list.push({id,v}); }
+    // Equal figures share a rank; they are drawn in last month's order so
+    // their lines do not cross for nothing.
+    const pp=id=>prev&&prev.has(id)?prev.get(id).pos:1e6;
+    list.sort((a,b)=>(b.v-a.v)||(pp(a.id)-pp(b.id))||(total.get(b.id)-total.get(a.id))||agentName(a.id).localeCompare(agentName(b.id)));
+    const m=new Map(), cnt=new Map();
+    let rank=0;
+    list.forEach((x,j)=>{
+      if(j===0||Math.abs(x.v-list[j-1].v)>1e-9) rank=j+1;
+      m.set(x.id,{v:x.v,rank,pos:j,tie:false});
+      cnt.set(rank,(cnt.get(rank)||0)+1);
+    });
+    for(const e of m.values()) e.tie=cnt.get(e.rank)>1;
+    cols.push({list:list.map(x=>x.id),m});
+    prev=m;
   }
-  return {P,ids,S,R,live,inactive,end};
+  const first=cols[0].m, last=cols[n-1].m, move=new Map();
+  for(const id of ids){
+    const a=first.get(id), b=last.get(id);
+    let mv=null, cls='';
+    if(a&&b){
+      // Nothing in either month: a place among the zeros means nothing.
+      mv=a.v===0&&b.v===0?0:a.rank-b.rank;
+      cls=mv>=BUMP_STEP?'up':mv<=-BUMP_STEP?'down':'';
+    }
+    move.set(id,{mv,cls});
+  }
+  V={P,n,ids,cols,move};
+  D.views.set(key,V);
+  return V;
 }
 function bumpW(){
   const b=$('#bumpBody'); if(!b||!b.clientWidth) return 900;
@@ -6822,8 +6842,8 @@ function bumpW(){
 }
 /* Where everything sits. Phones keep the names on the right only; wider
    screens name each BDE at both ends. */
-function bumpGeo(D,k,W){
-  const P=D.P, cols=D.R[k], n=P.length, narrow=W<600;
+function bumpGeo(V,k,W){
+  const cols=V.cols, n=V.n, narrow=W<600;
   const rows=Math.max(1,...cols.map(c=>c.list.length));
   const rowH=30, top=narrow?50:54;
   const pw=v=>Math.max(24,String(bumpFmt(k,v)).length*(narrow?6:6.4)+(narrow?10:12));
@@ -6833,12 +6853,13 @@ function bumpGeo(D,k,W){
   const room=Math.max(40,W-L-R);
   const gap=n>1?Math.min(narrow?1e9:260,room/(n-1)):0;
   const x0=L+(room-gap*(n-1))/2;
-  const X=P.map((_,i)=>x0+gap*i);
+  const X=V.P.map((_,i)=>x0+gap*i);
   return {W,H:top+rows*rowH+8,top,rowH,X,narrow,pw,half,cols:cols.map(c=>c.list)};
 }
-function bumpSvg(D,k,g){
-  const P=D.P, cols=D.R[k], n=P.length, X=g.X, Y=pos=>g.top+pos*g.rowH+g.rowH/2;
+function bumpSvg(V,k,g){
+  const P=V.P, cols=V.cols, n=V.n, X=g.X, Y=pos=>g.top+pos*g.rowH+g.rowH/2;
   const cut=(t,m)=>t.length>m?t.slice(0,m-1)+'…':t;
+  const cls=id=>V.move.get(id).cls;
   let head='', back='', front='', nodes='', names='';
   const bw=Math.min(n>1?(X[1]-X[0])*.74:90,108);
   head+=`<rect class="colband" x="${r1(X[n-1]-bw/2)}" y="2" width="${r1(bw)}" height="${g.H-4}" rx="10"/>`;
@@ -6848,25 +6869,27 @@ function bumpSvg(D,k,g){
     head+=`<g class="colh${p.cur?' cur':''}"><text class="ch" x="${r1(X[i])}" y="19" text-anchor="middle">${esc(periodMon(p.key))}</text>`+
       `<text class="cs" x="${r1(X[i])}" y="35" text-anchor="middle">${esc(sub)}</text></g>`;
   });
-  for(const id of D.ids){
+  // One colour for the whole line; coloured lines sit on top of grey ones.
+  for(const id of V.ids){
+    const c=cls(id);
     for(let i=1;i<n;i++){
       const a=cols[i-1].m.get(id), b=cols[i].m.get(id); if(!a||!b) continue;
       const x0=X[i-1], x1=X[i], y0=Y(a.pos), y1=Y(b.pos), xm=(x0+x1)/2;
-      const el=`<path class="ln ag${b.cls?' '+b.cls:''}" data-id="${esc(id)}" pathLength="1" d="M${r1(x0)} ${r1(y0)}C${r1(xm)} ${r1(y0)} ${r1(xm)} ${r1(y1)} ${r1(x1)} ${r1(y1)}"/>`;
-      if(b.cls) front+=el; else back+=el;
+      const el=`<path class="ln ag${c?' '+c:''}" data-id="${esc(id)}" pathLength="1" d="M${r1(x0)} ${r1(y0)}C${r1(xm)} ${r1(y0)} ${r1(xm)} ${r1(y1)} ${r1(x1)} ${r1(y1)}"/>`;
+      if(c) front+=el; else back+=el;
     }
   }
-  cols.forEach((c,i)=>{
-    for(const id of c.list){
-      const e=c.m.get(id), w=g.pw(e.v);
-      nodes+=`<g class="nd ag${e.cls?' '+e.cls:''}" data-id="${esc(id)}" transform="translate(${r1(X[i])} ${r1(Y(e.pos))})">`+
+  cols.forEach((col,i)=>{
+    for(const id of col.list){
+      const e=col.m.get(id), w=g.pw(e.v), c=cls(id);
+      nodes+=`<g class="nd ag${c?' '+c:''}" data-id="${esc(id)}" transform="translate(${r1(X[i])} ${r1(Y(e.pos))})">`+
         `<rect x="${r1(-w/2)}" y="-9" width="${r1(w)}" height="18" rx="9"/><text>${esc(bumpFmt(k,e.v))}</text></g>`;
     }
   });
   const last=cols[n-1], lx=X[n-1]+g.half(n-1)+9;
   for(const id of last.list){
-    const e=last.m.get(id);
-    const mv=!g.narrow&&e.move?`<tspan class="mv${e.cls?' '+e.cls:''}" dx="6">${e.move>0?'▲':'▼'}${Math.abs(e.move)}</tspan>`:'';
+    const e=last.m.get(id), m=V.move.get(id);
+    const mv=!g.narrow&&m.mv?`<tspan class="mv${m.cls?' '+m.cls:''}" dx="6">${m.mv>0?'▲':'▼'}${Math.abs(m.mv)}</tspan>`:'';
     names+=`<text class="nm ag" data-id="${esc(id)}" x="${r1(lx)}" y="${r1(Y(e.pos))}"><tspan class="rk">${e.tie?'=':''}${e.rank}</tspan>`+
       `<tspan dx="6">${esc(cut(agentName(id),g.narrow?9:16))}</tspan>${mv}</text>`;
   }
@@ -6882,21 +6905,21 @@ function bumpSvg(D,k,g){
   return `<svg id="bumpSvg" class="bump" width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="${esc(lbl)}">`+
     `${head}<g class="lns">${back}${front}</g><g class="nds">${nodes}</g><g class="nms">${names}</g><g class="toplayer"></g></svg>`;
 }
-function bumpTop(D,k){
-  const P=D.P, n=P.length, last=D.R[k][n-1], ups=[], downs=[];
-  for(const id of last.list){
-    const e=last.m.get(id);
-    if(e.cls==='up') ups.push([id,e.move]); else if(e.cls==='down') downs.push([id,e.move]);
+function bumpTop(V,k){
+  const a=periodMon(V.P[0].key), z=periodMon(V.P[V.n-1].key), ups=[], downs=[];
+  for(const id of V.ids){
+    const m=V.move.get(id);
+    if(m.cls==='up') ups.push([id,m.mv]); else if(m.cls==='down') downs.push([id,m.mv]);
   }
-  ups.sort((a,b)=>b[1]-a[1]); downs.sort((a,b)=>a[1]-b[1]);
-  const chip=([id,m],c)=>`<button class="bmchip ${c}" data-bump-id="${esc(id)}" aria-label="${esc(agentName(id))}, ${c==='up'?'up':'down'} ${Math.abs(m)} places">${esc(agentName(id))}<b>${m>0?'▲':'▼'}${Math.abs(m)}</b></button>`;
-  const into=`Into ${periodMon(P[n-1].key)}`;
+  ups.sort((x,y)=>y[1]-x[1]); downs.sort((x,y)=>x[1]-y[1]);
+  const chip=([id,m],c)=>`<button class="bmchip ${c}" data-bump-id="${esc(id)}" aria-label="${esc(agentName(id))}, ${c==='up'?'up':'down'} ${Math.abs(m)} places since ${a}">${esc(agentName(id))}<b>${m>0?'▲':'▼'}${Math.abs(m)}</b></button>`;
+  const span=`${a} → ${z}`;
   const moves=ups.length||downs.length
-    ? `<span class="bm-h">${into}</span>${ups.map(x=>chip(x,'up')).join('')}${downs.map(x=>chip(x,'down')).join('')}`
-    : `<span class="bm-h">${into}</span><span class="bumphow">nobody moved ${BUMP_STEP} or more places.</span>`;
+    ? `<span class="bm-h">${span}</span>${ups.map(x=>chip(x,'up')).join('')}${downs.map(x=>chip(x,'down')).join('')}`
+    : `<span class="bm-h">${span}</span><span class="bumphow">nobody moved ${BUMP_STEP} or more places.</span>`;
   return `<div class="bumptop">
-    <div class="bumplegend"><span><i class="lg up"></i>Up ${BUMP_STEP}+ places</span><span><i class="lg down"></i>Down ${BUMP_STEP}+ places</span><span><i class="lg flat"></i>Smaller move</span></div>
-    <p class="bumphow">Ranked by ${BUMP_M[k].how()}. Tap or click a BDE for their figures.</p>
+    <div class="bumplegend"><span><i class="lg up"></i>Up ${BUMP_STEP}+ places since ${a}</span><span><i class="lg down"></i>Down ${BUMP_STEP}+ places since ${a}</span><span><i class="lg flat"></i>Under ${BUMP_STEP} places, or new since ${a}</span></div>
+    <p class="bumphow">Ranked by ${BUMP_M[k].how()}. Each line takes one colour, from that BDE's place in ${a} against ${z}. Tap or click a BDE for their figures.</p>
     <div class="bumpmoves">${moves}</div>
   </div>`;
 }
@@ -6905,18 +6928,24 @@ function renderBump(){
   const k=BUMP_M[state.bumpMetric]?state.bumpMetric:'act';
   $('#bumpMetric').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
   const D=bumpData(), W=bumpW(), sd=startDay();
-  const runs=sd===1?'calendar months':`the ${ordinal(sd)} to the ${ordinal(sd-1)}`;
-  hint.textContent=`Last three pay periods and the current one (${runs}). Uses the BDE and Teams filters, not the dates${D&&D.inactive?'; Inactive codes are left out':''}.`;
+  const runs=sd===1?'calendar months':`from the ${ordinal(sd)} to the ${ordinal(sd-1)}`;
+  hint.textContent=`Pay periods run ${runs}. Uses the BDE and Teams filters, not the dates${D&&D.inactive?'; Inactive codes are left out':''}.`;
+  // Up to three months before the current one, as far as the report goes back.
+  const most=D?Math.max(1,Math.min(3,D.P.length-1)):3;
+  const span=Math.max(1,Math.min(state.bumpSpan||3,most));
+  const sel=$('#bumpSpan');
+  if(sel){ [...sel.options].forEach(o=>{ o.disabled=+o.value>most; }); sel.value=String(span); }
   const empty=t=>{ body.innerHTML=`<p class="auditempty">${t}</p>`; state._bump=null; };
   if(!D) return empty('No registrations to rank yet.');
   if(D.P.length<2) return empty('Ranks need at least two pay periods in the report.');
-  if(!D.R[k].some(c=>c.list.length)) return empty('No BDEs in view. Check the BDE and Teams filters.');
-  if(state.bumpSel&&!D.ids.includes(state.bumpSel)) state.bumpSel=null;
+  const V=bumpView(D,k,span);
+  if(!V.cols.some(c=>c.list.length)) return empty('No BDEs in view. Check the BDE and Teams filters.');
+  if(state.bumpSel&&!V.ids.includes(state.bumpSel)) state.bumpSel=null;
   const B=state._bump;
-  if(!(B&&B.D===D&&B.k===k&&B.W===W&&body.querySelector('#bumpSvg'))){
-    const g=bumpGeo(D,k,W);
-    body.innerHTML=bumpTop(D,k)+`<div class="bumpwrap" tabindex="0" aria-label="Monthly ranks chart. Use the up and down arrows to step through BDEs.">${bumpSvg(D,k,g)}</div><div id="bumpPin"></div>`;
-    state._bump={D,k,W,g};
+  if(!(B&&B.V===V&&B.W===W&&body.querySelector('#bumpSvg'))){
+    const g=bumpGeo(V,k,W);
+    body.innerHTML=bumpTop(V,k)+`<div class="bumpwrap" tabindex="0" aria-label="Monthly ranks chart. Use the up and down arrows to step through BDEs.">${bumpSvg(V,k,g)}</div><div id="bumpPin"></div>`;
+    state._bump={D,V,k,span,W,g};
     if(state._bumpAnim){
       state._bumpAnim=false;
       const svg=$('#bumpSvg'); svg.classList.add('draw');
@@ -6940,12 +6969,15 @@ function bumpPaint(){
   document.querySelectorAll('#bumpBody .bmchip').forEach(c=>c.classList.toggle('sel',c.dataset.bumpId===state.bumpSel));
   const pin=$('#bumpPin'); if(pin) pin.innerHTML=state.bumpSel?bumpPin(B.D,state.bumpSel):'';
 }
+/* The picked BDE on all four measures over the same months. The move shown
+   in the current month is the one the line's colour comes from. */
 function bumpPin(D,id){
-  const P=D.P, k0=state._bump.k;
+  const B=state._bump, k0=B.k, P=B.V.P, n=B.V.n, off=D.P.length-n;
   const cell=(k,i)=>{
-    const e=D.R[k][i].m.get(id), on=k===k0?' on':'';
-    if(!e) return `<div class="bp-c none${on}">—<small>${D.live.get(id)[i]?'no sign-ups':'not started'}</small></div>`;
-    const mv=e.move?` <span class="mv${e.cls?' '+e.cls:''}">${e.move>0?'▲':'▼'}${Math.abs(e.move)}</span>`:'';
+    const V=bumpView(D,k,B.span), e=V.cols[i].m.get(id), on=k===k0?' on':'';
+    if(!e) return `<div class="bp-c none${on}">—<small>${D.live.get(id)[off+i]?'no sign-ups':'not started'}</small></div>`;
+    const m=i===n-1?V.move.get(id):null;
+    const mv=m&&m.mv?` <span class="mv${m.cls?' '+m.cls:''}">${m.mv>0?'▲':'▼'}${Math.abs(m.mv)}</span>`:'';
     return `<div class="bp-c${on}"><b>${bumpFmt(k,e.v)}</b><small>${e.tie?'=':''}${ordinal(e.rank)}${mv}</small></div>`;
   };
   return `<div class="bumppin" role="region" aria-label="${esc(agentName(id))}, figures by pay period">
@@ -6957,7 +6989,7 @@ function bumpPin(D,id){
         <button class="btn" data-bump="close" aria-label="Close">✕</button>
       </div>
     </div>
-    <div class="bp-g" style="grid-template-columns:minmax(0,1.3fr) repeat(${P.length},minmax(0,1fr))">
+    <div class="bp-g" style="grid-template-columns:minmax(0,1.3fr) repeat(${n},minmax(0,1fr))">
       <div class="bp-hd"></div>${P.map(p=>`<div class="bp-hd${p.cur?' cur':''}">${esc(periodMon(p.key))}</div>`).join('')}
       ${BUMP_KEYS.map(k=>`<div class="bp-k${k===k0?' on':''}">${BUMP_M[k].label}</div>${P.map((_,i)=>cell(k,i)).join('')}`).join('')}
     </div>
@@ -6991,6 +7023,8 @@ function bumpStep(dir){
     const b=e.target.closest('button[data-k]'); if(!b||b.dataset.k===state.bumpMetric) return;
     state.bumpMetric=b.dataset.k; state._bumpAnim=true; renderBump();
   });
+  const span=$('#bumpSpan');
+  if(span) span.addEventListener('change',()=>{ state.bumpSpan=+span.value||3; state._bumpAnim=true; renderBump(); });
   body.addEventListener('pointermove',e=>{
     if(e.pointerType!=='mouse') return;
     const id=e.target.closest('#bumpSvg')?bumpAt(e):null;
@@ -7193,10 +7227,10 @@ function askCode(){
    already entered are kept. */
 const LONDON_EAST={'101':'Eram','102':'Esiri','119':'Yaqoob','121':'Tahawar','123':'Muhaad',
   '129':'Tejal','130':'Moiz','134':'Brendan','139':'Ameeta','142':'Katie','147':'Darius',
-  '140':'Damola','153':'Martin'};
+  '140':'Damola','153':'Martin','146':'Abbas'};
 /* New to London East since it was first set up: added once to settings
    already saved. Someone already put in another team by hand stays there. */
-const JOINED_LONDON_EAST=['140','153'];
+const JOINED_LONDON_EAST=['140','153','146'];
 /* People who have since left London East, applied once to settings already
    set up. 'keep' leaves the name (still with the business, no team for now);
    a name means they left the business, so that name comes off the code. A
