@@ -6714,9 +6714,10 @@ function paintSections(){
    to the 24th) and the one the report ends in. Counting matches the league
    table: registrations by the date the business signed up, activations and
    the commission they qualify for by the date the customer spent (or by the
-   sign-up date under that setting). A rise of three or more places turns
-   the line into the later period green, a fall of three or more red. The
-   chart follows the BDE and Teams filters but not the dates, and leaves out
+   sign-up date under that setting). Each BDE's line takes one colour from
+   their place in the first month against the current one: green for a rise
+   of two or more places, red for a fall of two or more, grey for one place
+   or none. The chart follows the BDE and Teams filters but not the dates, and leaves out
    Inactive codes unless they are picked in the Teams filter.
    ======================================================================= */
 const BUMP_M={
@@ -6728,7 +6729,7 @@ const BUMP_M={
   conv:{label:'Conversion',how:()=>'conversion: activations divided by registrations in each period'}
 };
 const BUMP_KEYS=['act','comm','reg','conv'];
-const BUMP_STEP=3;   // places moved before a line turns green or red
+const BUMP_STEP=2;   // places moved before a line turns green or red
 const ordinal=n=>{ const t=n%100; return n+((t>10&&t<14)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th')); };
 const prevPeriodKey=k=>k%100===1?(Math.floor(k/100)-1)*100+12:k-1;
 const periodMon=k=>periodRange(k).end.toLocaleDateString('en-GB',{month:'short'});
@@ -6801,8 +6802,8 @@ function bumpCompute(){
 }
 /* One measure over the chosen months. Each month is ranked on its own; then
    each BDE gets one colour for the whole line, from their place in the first
-   month against the current one, whatever happened in between: green for 3
-   or more places up, red for 3 or more down, grey otherwise. Only BDEs who
+   month against the current one, whatever happened in between: green for 2
+   or more places up, red for 2 or more down, grey otherwise. Only BDEs who
    signed up or activated someone in those months are shown. */
 function bumpView(D,k,span){
   const key=k+'|'+span;
