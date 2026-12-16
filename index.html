@@ -7241,15 +7241,15 @@ function askCode(){
    already entered are kept. */
 const LONDON_EAST={'101':'Eram','102':'Esiri','119':'Yaqoob','121':'Tahawar','123':'Muhaad',
   '129':'Tejal','130':'Moiz','134':'Brendan','139':'Ameeta','142':'Katie','147':'Darius',
-  '140':'Damola','153':'Martin','146':'Abbas'};
+  '140':'Damola','153':'Martin','146':'Abbas','151':'Kai Ripton'};
 /* New to London East since it was first set up: added once to settings
    already saved. Someone already put in another team by hand stays there. */
-const JOINED_LONDON_EAST=['140','153','146'];
+const JOINED_LONDON_EAST=['140','153','146','151'];
 /* People who have since left London East, applied once to settings already
    set up. 'keep' leaves the name (still with the business, no team for now);
    a name means they left the business, so that name comes off the code. A
    name or team typed in by hand since is left alone. */
-const LEFT_LONDON_EAST={'139':'keep','127':'Mamnur','149':'Jagdish'};
+const LEFT_LONDON_EAST={'139':'keep','127':'Mamnur','149':'Jagdish','102':'keep'};
 function seedLondonEast(){
   const S=state.settings;
   // Agent 153 was first added misspelt as Martan.
